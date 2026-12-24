@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K. S. Praveen — Systems &amp; DevSecOps Engineer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='6,2 26,2 30,6 30,26 26,30 6,30 2,26 2,6' fill='%2308080a' stroke='%23ef4444' stroke-width='2'/%3E%3Cpath d='M9 10v12M9 16l6-6M11.5 14l4.5 8M19 10v12M19 10h3.5a2.5 2.5 0 010 5H19' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E" />
+  <!-- IBM Plex Sans & IBM Plex Mono -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.1.0/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.1.0/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.1.0/600.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.1.0/700.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.1.0/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.1.0/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.1.0/600.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['IBM Plex Sans', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #070709;
+      --bg-surface: rgba(13, 13, 17, 0.82);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(239, 68, 68, 0.45);
+      --crimson: #ef4444;
+      --crimson-deep: #dc2626;
+      --crimson-rgb: 239, 68, 68;
+    }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      color: #e4e4e7;
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Architectural Background Grid */
+    .swiss-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Complex Multi-Layer Tactical Cursor (Desktop Fine Pointers Only) */
+    @media (hover: hover) and (pointer: fine) {
+      body.custom-cursor-active,
+      body.custom-cursor-active a,
+      body.custom-cursor-active button,
+      body.custom-cursor-active [role="button"] {
+        cursor: none !important;
+      }
+    }
+
+    #cursorCore, #cursorGimbal, #cursorHud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.18s ease;
+    }
+
+    #cursorCore {
+      width: 16px;
+      height: 16px;
+      margin-left: -8px;
+      margin-top: -8px;
+      color: var(--crimson);
+      filter: drop-shadow(0 0 6px rgba(var(--crimson-rgb), 0.7));
+    }
+
+    #cursorGimbal {
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      color: var(--crimson);
+    }
+
+    #cursorGimbal svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    #cursorGimbal .gimbal-outer {
+      transform-origin: 26px 26px;
+      animation: cursor-orbit 15s linear infinite;
+    }
+
+    #cursorGimbal .gimbal-brackets {
+      transform-origin: 26px 26px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #cursorGimbal.cursor-hover .gimbal-brackets {
+      transform: scale(1.24) rotate(45deg);
+    }
+
+    #cursorGimbal.cursor-hover .gimbal-outer {
+      animation-duration: 4.5s;
+    }
+
+    #cursorGimbal.cursor-down .gimbal-brackets {
+      transform: scale(0.76) rotate(90deg);
+    }
+
+    #cursorHud {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 2px;
+      background: rgba(7, 7, 9, 0.88);
+      border: 1px solid rgba(var(--crimson-rgb), 0.38);
+      color: #f4f4f5;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    #cursorHud .hud-mode {
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    .cursor-shockwave {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      pointer-events: none;
+      z-index: 9998;
+      border: 1.5px solid var(--crimson);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+      animation: cursor-ripple 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cursor-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes cursor-ripple {
+      0% { opacity: 0.9; transform: translate3d(var(--rx), var(--ry), 0) scale(0.35); }
+      100% { opacity: 0; transform: translate3d(var(--rx), var(--ry), 0) scale(1.65); }
+    }
+
+    /* Editorial Interactive Ledger Rows */
+    .system-row {
+      border-top: 1px solid var(--border-hairline);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .system-row:last-child {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .system-row:hover {
+      background-color: rgba(239, 68, 68, 0.045);
+      border-top-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .system-row:hover .row-arrow {
+      transform: translate(3px, -3px);
+      color: var(--crimson);
+    }
+
+    .row-arrow {
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .rail-nav-link {
+      position: relative;
+      padding-left: 1.25rem;
+      transition: color 0.18s ease;
+    }
+
+    .rail-nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 0.75rem;
+      height: 1px;
+      background-color: rgba(255, 255, 255, 0.22);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rail-nav-link.active,
+    .rail-nav-link:hover {
+      color: #ffffff;
+    }
+
+    .rail-nav-link.active::before,
+    .rail-nav-link:hover::before {
+      width: 1.05rem;
+      background-color: var(--crimson);
+    }
+
+    .custom-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media print {
+      #cursorCore, #cursorGimbal, #cursorHud, #ambientSpotlight, #toastContainer, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #09090b !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-red-600/35 selection:text-red-100 swiss-grid min-h-screen relative">
+
+  <!-- Large Full-Height Interactive ASCII Art Background Portrait -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute inset-y-0 right-0 w-full lg:w-[68%] xl:w-[64%]">
+      <canvas id="asciiPortraitCanvas" class="w-full h-full block"></canvas>
+      <!-- Seamless Obsidian Feathering -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#070709] via-transparent to-[#070709]/40"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-transparent to-[#070709]/45"></div>
+    </div>
+  </div>
+
+  <!-- Subtle Cursor-Reactive Crimson Ambient Illumination -->
+  <div id="ambientSpotlight" class="fixed inset-0 pointer-events-none z-0" style="background: radial-gradient(580px circle at 65% 20%, rgba(239, 68, 68, 0.075), transparent 65%);"></div>
+
+  <!-- Complex Multi-Layer Tactical Precision Cursor -->
+  <div id="cursorCore" aria-hidden="true">
+    <svg viewBox="0 0 16 16" class="w-full h-full" fill="none">
+      <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" />
+      <polygon points="8,5.2 10.8,8 8,10.8 5.2,8" fill="currentColor" />
+    </svg>
+  </div>
+  <div id="cursorGimbal" aria-hidden="true">
+    <svg viewBox="0 0 52 52" fill="none">
+      <g class="gimbal-outer">
+        <circle cx="26" cy="26" r="21" stroke="currentColor" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="4 4 12 4" />
+        <circle cx="26" cy="26" r="15.5" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.75" stroke-dasharray="2 6" />
+        <path d="M26 2v3M26 47v3M2 26h3M47 26h3" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.1" />
+      </g>
+      <g class="gimbal-brackets">
+        <path d="M13 18v-5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        <path d="M39 18v-5h-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        <path d="M13 34v5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        <path d="M39 34v5h-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </g>
+    </svg>
+  </div>
+  <div id="cursorHud" aria-hidden="true"><span class="hud-mode" id="cursorHudMode">SYS</span> <span id="cursorHudCoords">0000,0000</span></div>
+
+  <!-- Asymmetric Split-Rail Enterprise Layout -->
+  <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+
+      <!-- STICKY LEFT EDITORIAL RAIL -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-0 lg:h-screen py-10 lg:py-14 flex flex-col justify-between gap-10 lg:border-r lg:border-white/[0.08] lg:pr-10">
+        <div class="space-y-8">
+          <!-- Brand Mark & Identity -->
+          <div class="space-y-5">
+            <a href="#top" class="inline-flex items-center gap-3.5 group">
+              <svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0" aria-hidden="true">
+                <polygon points="8,2 32,2 38,8 38,32 32,38 8,38 2,32 2,8" fill="#0d0d11" stroke="#ef4444" stroke-width="1.6" class="group-hover:fill-red-600/20 transition" />
+                <path d="M12 13v14M12 20l6.5-7M14.5 17.6l4.8 9.4M22.5 13v14M22.5 13h4a2.8 2.8 0 010 5.6h-4" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="square" />
+                <rect x="30" y="29" width="2.6" height="2.6" fill="#ef4444" />
+              </svg>
+              <div class="leading-tight">
+                <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-red-500 font-semibold">@Terrificdatabytes</div>
+                <div class="text-xs text-zinc-400 mt-0.5">AURCM · Madurai, IN</div>
+              </div>
+            </a>
+
+            <div class="space-y-2.5">
+              <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.08]">
+                K. S. Praveen
+              </h1>
+              <p class="text-sm sm:text-base font-medium text-zinc-200">
+                Systems Developer &amp; DevSecOps Engineer
+              </p>
+              <p class="text-sm text-zinc-400 leading-relaxed pt-1">
+                Building resilient, low-cost production software — real-time telemetry backends,
+                automated CI/CD pipelines, cryptographic file-custody prototypes, and offline-first platforms.
+              </p>
+            </div>
+          </div>
+
+          <!-- Minimal Vertical Index Navigation -->
+          <nav class="hidden lg:flex flex-col gap-3 font-mono text-xs tracking-wider uppercase text-zinc-500" aria-label="Section Navigation">
+            <a href="#systems" class="rail-nav-link active" data-section-link="systems">01 / Selected Systems</a>
+            <a href="#skills" class="rail-nav-link" data-section-link="skills">02 / Technical Stack</a>
+            <a href="#contact" class="rail-nav-link" data-section-link="contact">03 / Contact</a>
+          </nav>
+        </div>
+
+        <!-- Bottom Rail Direct Actions -->
+        <div class="space-y-4 pt-6 border-t border-white/[0.08]">
+          <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
+            <a href="https://github.com/Terrificdatabytes" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-zinc-300 hover:text-white transition">
+              <span data-icon="github" class="custom-icon w-4 h-4 text-red-500"></span>
+              <span>GitHub</span>
+            </a>
+            <a href="https://linkedin.com/in/k-s-praveen" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-zinc-300 hover:text-white transition">
+              <span data-icon="linkedin" class="custom-icon w-4 h-4 text-red-500"></span>
+              <span>LinkedIn</span>
+            </a>
+            <button type="button" id="copyBriefBtn" class="inline-flex items-center gap-1.5 text-zinc-300 hover:text-white transition">
+              <span data-icon="copy" class="custom-icon w-4 h-4 text-red-500"></span>
+              <span>Copy Brief</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              <span>Open to Engineering Roles</span>
+            </span>
+            <button type="button" id="downloadIndexBtn" class="no-print hover:text-zinc-200 underline underline-offset-4 transition" title="Export single-file index.html for GitHub Pages">
+              Export HTML
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT SCROLLABLE EDITORIAL DOSSIER -->
+      <main id="top" class="lg:col-span-8 py-4 lg:py-14 space-y-20">
+
+        <!-- OPEN EDITORIAL STAGE (FRAMING THE LARGE BACKGROUND PORTRAIT) -->
+        <section aria-label="Portrait Stage" class="relative min-h-[340px] sm:min-h-[430px] flex flex-col justify-end pb-6 border-b border-white/[0.08]">
+          <div class="absolute top-0 left-0 w-12 h-[2px] bg-red-600"></div>
+          <div class="absolute top-0 left-0 w-[2px] h-12 bg-red-600"></div>
+          <div class="flex flex-wrap items-end justify-between gap-4 pt-48 sm:pt-64">
+            <div class="space-y-1.5 max-w-xl">
+              <div class="font-mono text-[11px] uppercase tracking-[0.22em] text-red-500 font-semibold">
+                Anna University Regional Campus, Madurai
+              </div>
+              <p class="text-lg sm:text-2xl font-semibold text-white tracking-tight leading-snug">
+                Zero-Paid-API Systems, Automated CI/CD &amp; Cryptographic Custody.
+              </p>
+            </div>
+            <div class="font-mono text-xs text-zinc-300 bg-[#070709]/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded">
+              74 Public Repos
+            </div>
+          </div>
+        </section>
+
+        <!-- 01 / SELECTED SYSTEMS (EDITORIAL INTERACTIVE LEDGER) -->
+        <section id="systems" class="space-y-6 scroll-mt-12 rounded-xl bg-[#070709]/80 backdrop-blur-md p-5 sm:p-7 border border-white/[0.07]">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-xs text-red-500 uppercase tracking-[0.2em]">01 / Selected Systems</p>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1.5 tracking-tight">Production Architecture</h2>
+            </div>
+            <span class="font-mono text-xs text-zinc-500 hidden sm:inline">Click any row to inspect</span>
+          </div>
+
+          <div id="systemsLedger" class="divide-y divide-white/[0.08]"></div>
+        </section>
+
+        <!-- 02 / TECHNICAL CAPABILITIES (RESUME-GRADE SPECIFICATION TABLE) -->
+        <section id="skills" class="space-y-6 scroll-mt-12 rounded-xl bg-[#070709]/80 backdrop-blur-md p-5 sm:p-7 border border-white/[0.07]">
+          <div>
+            <p class="font-mono text-xs text-red-500 uppercase tracking-[0.2em]">02 / Technical Stack</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1.5 tracking-tight">Engineering Capabilities</h2>
+          </div>
+
+          <div class="border-t border-white/[0.08] divide-y divide-white/[0.08]" id="skillsSpecTable"></div>
+
+          <!-- Education Block -->
+          <div class="pt-4">
+            <div class="p-5 rounded-lg bg-[#0c0c10] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <span data-icon="campus" class="custom-icon w-5 h-5 text-red-500 mt-0.5"></span>
+                <div>
+                  <div class="text-sm font-semibold text-white">Anna University Regional Campus, Madurai (AURCM)</div>
+                  <div class="text-xs text-zinc-400 mt-0.5">Madurai - 625019, Tamil Nadu, India</div>
+                </div>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-400">Systems &amp; DevSecOps Focus</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 / CONTACT -->
+        <section id="contact" class="scroll-mt-12 rounded-xl bg-[#070709]/85 backdrop-blur-md p-6 sm:p-8 border border-white/[0.07] mb-12">
+          <div class="border-t border-white/[0.08] pt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div class="space-y-2 max-w-lg">
+              <p class="font-mono text-xs text-red-500 uppercase tracking-[0.2em]">03 / Contact</p>
+              <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Let’s build reliable systems.</h2>
+              <p class="text-sm text-zinc-400 leading-relaxed">
+                Available for Software Engineering, Backend Systems, and DevSecOps internships or full-time roles.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 shrink-0">
+              <a href="https://linkedin.com/in/k-s-praveen" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-md bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition inline-flex items-center gap-2">
+                <span data-icon="linkedin" class="custom-icon w-4 h-4"></span>
+                <span>LinkedIn</span>
+              </a>
+              <a href="https://github.com/Terrificdatabytes" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-md bg-[#111116] hover:bg-[#191920] border border-white/15 text-zinc-100 text-sm font-medium transition inline-flex items-center gap-2">
+                <span data-icon="github" class="custom-icon w-4 h-4"></span>
+                <span>GitHub</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE DETAIL MODAL -->
+  <div id="repoModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-[#0c0c10] rounded-xl max-w-2xl w-full border border-white/15 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <div id="modalCategory" class="font-mono text-[11px] text-red-500 uppercase tracking-widest">ARCHITECTURE</div>
+          <h3 id="modalTitle" class="font-mono text-xl font-bold text-white mt-0.5"></h3>
+        </div>
+        <button type="button" id="closeModalBtn" class="p-2 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-900" aria-label="Close modal">
+          <span data-icon="close" class="custom-icon w-5 h-5"></span>
+        </button>
+      </div>
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <p id="modalDesc" class="text-sm text-zinc-300 leading-relaxed"></p>
+        <div class="space-y-2.5">
+          <div class="font-mono text-[11px] text-zinc-400 uppercase tracking-wider">Engineering Implementation</div>
+          <ul id="modalArchList" class="space-y-2 text-sm text-zinc-200"></ul>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1" id="modalTags"></div>
+      </div>
+      <div class="px-6 py-4 bg-black/60 border-t border-white/10 flex items-center justify-end">
+        <a id="modalGithubLink" href="https://github.com/Terrificdatabytes" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-semibold inline-flex items-center gap-2 transition">
+          <span data-icon="external" class="custom-icon w-3.5 h-3.5"></span>
+          <span>View Repository on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Custom-Designed Geometric SVG Icon Assets
+      const TDB_ICONS = {
+        github: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square"><path d="M9 19c-4 1.2-4-2-5.5-2.5m11 5v-3.5a3 3 0 0 0-.8-2.3c2.8-.3 5.8-1.4 5.8-6.2a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6 2.6 4.9 2.9 4.9 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 3.5 9.5c0 4.8 3 5.9 5.8 6.2a3 3 0 0 0-.8 2.3V21.5" /></svg>',
+        linkedin: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square"><polygon points="4,2 20,2 22,4 22,20 20,22 4,22 2,20 2,4" /><path d="M7.5 10.5v6.5M7.5 7.2v.4M11.5 17v-6.5M11.5 12.8c.4-1.4 1.6-2.3 3-2.3 1.8 0 2.5 1.2 2.5 3.2V17" /></svg>',
+        copy: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square"><rect x="8.5" y="8.5" width="12" height="12" /><path d="M15.5 8.5V4h-12v12h4.5" /></svg>',
+        campus: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square"><polygon points="12,3 22,8.5 12,14 2,8.5" /><path d="M6 11v5.5L12 20l6-3.5V11M21 9.5v6" /></svg>',
+        external: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M14 4h6v6M20 4l-9 9M18 13.5V20H4V6h6.5" /></svg>',
+        close: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M5 5l14 14M19 5L5 19" /></svg>',
+        arrowUpRight: '<svg viewBox="0 0 24 24" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M7 17L17 7M9 7h8v8" /></svg>'
+      };
+
+      const SYSTEMS = [
+        {
+          id: 'bustracker',
+          num: '01',
+          name: 'bustracker',
+          domain: 'Real-Time Systems',
+          language: 'Python',
+          metric: '98–99% AI Distance · $0 API',
+          summary: 'Production metropolitan bus tracking backend using Flask, Socket.IO, and GPS telemetry with AI-calculated distances and zero paid API costs.',
+          tags: ['Python', 'Flask', 'Socket.IO', 'GPS Telemetry'],
+          url: 'https://github.com/Terrificdatabytes/bustracker',
+          architecture: [
+            'Bidirectional real-time telemetry channels built on Flask and Socket.IO',
+            '98–99% accurate AI-calculated distance estimation eliminating paid mapping APIs',
+            'Seat management, passenger priority queues, and live GPS history logging'
+          ]
+        },
+        {
+          id: 'stegano-hasher-v1',
+          num: '02',
+          name: 'stegano-hasher-v1',
+          domain: 'Security & Custody',
+          language: 'Python',
+          metric: 'Hash-Linked Chain · LSB Stego',
+          summary: 'File chain-of-custody prototype combining a from-scratch hash-linked blockchain with invisible steganographic watermarking across images, text, and PDFs.',
+          tags: ['Python', 'Blockchain', 'LSB Steganography', 'Zero-Width', 'Flask'],
+          url: 'https://github.com/Terrificdatabytes/stegano-hasher-v1',
+          architecture: [
+            'From-scratch SHA-256 hash-linked blockchain ledger for tamper-evident custody trails',
+            'Invisible Least Significant Bit (LSB) watermarking for PNG, JPG, and BMP files',
+            'Zero-width character encoding for TXT assets alongside PDF custody verification'
+          ]
+        },
+        {
+          id: 'anna-univ-notifications',
+          num: '03',
+          name: 'anna-univ-notifications',
+          domain: 'DevSecOps & CI/CD',
+          language: 'TypeScript',
+          metric: '15-Min Cron · Auto APK Releases',
+          summary: 'Automated notification pipeline scraping semester exam results from coe.annauniv.edu and delivering Android push alerts via GitHub Actions, Cloudflare Workers KV, and FCM.',
+          tags: ['TypeScript', 'GitHub Actions', 'Cloudflare Workers KV', 'Firebase FCM'],
+          url: 'https://github.com/Terrificdatabytes/anna-univ-notifications',
+          architecture: [
+            '15-minute GitHub Actions cron (fetch-notifications.yml) integrated with Cloudflare Workers KV',
+            'Automated JSON diffing, schema validation, and Firebase Cloud Messaging (FCM) push delivery',
+            'On-demand Android APK release workflow (build-apk.yml) with semantic versioning and 24h in-app update checks'
+          ]
+        },
+        {
+          id: 'NER-EXPLORER',
+          num: '04',
+          name: 'NER-EXPLORER',
+          domain: 'Applied NLP',
+          language: 'Python',
+          metric: '100% Open-Source · No API Keys',
+          summary: 'Transforms any RSS news feed into an interactive knowledge graph of people, organizations, and places with zero paid APIs or external keys.',
+          tags: ['Python', 'NER', 'RSS', 'Knowledge Graph'],
+          url: 'https://github.com/Terrificdatabytes/NER-EXPLORER',
+          architecture: [
+            'Zero-key RSS ingestion pipeline supporting arbitrary public news feeds',
+            'Open-source Named Entity Recognition extracting people, organizations, and locations',
+            'Interactive entity-relationship graph rendered without paid LLM APIs'
+          ]
+        },
+        {
+          id: 'edugamehub1',
+          num: '05',
+          name: 'edugamehub1',
+          domain: 'Offline-First Web',
+          language: 'TypeScript',
+          metric: 'Grades 6–12 · Offline-Capable',
+          summary: 'Mobile-first, offline-capable gamified STEM learning platform engineered for rural school students across grades 6–12.',
+          tags: ['React', 'TypeScript', 'Tailwind CSS', 'Offline-First'],
+          url: 'https://github.com/Terrificdatabytes/edugamehub1',
+          architecture: [
+            'React, TypeScript, and Tailwind CSS architecture designed for low-bandwidth environments',
+            'Offline-capable execution ensuring uninterrupted STEM learning in rural classrooms'
+          ]
+        },
+        {
+          id: 'pyrecbot',
+          num: '06',
+          name: 'pyrecbot',
+          domain: 'Automation',
+          language: 'Python',
+          metric: 'Lightweight Automation',
+          summary: 'Practical, lightweight Python automation bot built for streamlined task execution without heavy external dependencies.',
+          tags: ['Python', 'Automation'],
+          url: 'https://github.com/Terrificdatabytes/pyrecbot',
+          architecture: [
+            'Minimal-overhead Python automation runtime focused on low-cost reliability'
+          ]
+        }
+      ];
+
+      const SKILLS_SPEC = [
+        {
+          domain: 'Languages',
+          stack: 'Python, TypeScript, JavaScript (ES2023+), HTML5, CSS3',
+          detail: 'Primary systems development in Python and TypeScript across real-time backends, edge workers, and web applications.',
+          proof: ['bustracker', 'anna-univ-notifications']
+        },
+        {
+          domain: 'Systems & Backend',
+          stack: 'Flask, Socket.IO, GPS Telemetry, AI Distance Estimation, RSS Ingestion',
+          detail: 'Low-latency bidirectional WebSocket services, passenger priority queues, and 98–99% accurate distance computation with zero paid APIs.',
+          proof: ['bustracker', 'pyrecbot']
+        },
+        {
+          domain: 'DevSecOps & Edge',
+          stack: 'GitHub Actions, Cloudflare Workers KV, Firebase FCM, Android APK CI/CD',
+          detail: '15-minute cron automation, API-driven KV provisioning, least-privilege token secrets, and versioned GitHub Release APK pipelines.',
+          proof: ['anna-univ-notifications']
+        },
+        {
+          domain: 'Security & Integrity',
+          stack: 'Hash-Linked Blockchain, LSB Steganography, Zero-Width Encoding, SHA-256',
+          detail: 'From-scratch chain-of-custody ledgers and invisible multi-format watermarking for PNG, JPG, BMP, TXT, and PDF files.',
+          proof: ['stegano-hasher-v1']
+        },
+        {
+          domain: 'Frontend & Applied AI',
+          stack: 'React, Tailwind CSS, Offline-Capable Web Apps, Open-Source NER Graphs',
+          detail: 'Mobile-first offline STEM platforms for rural students and zero-key RSS knowledge graphs for entity extraction.',
+          proof: ['edugamehub1', 'NER-EXPLORER']
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function hydrateIcons() {
+        document.querySelectorAll('[data-icon]').forEach(function (el) {
+          const key = el.getAttribute('data-icon');
+          if (TDB_ICONS[key]) el.innerHTML = TDB_ICONS[key];
+        });
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded bg-zinc-950 border border-white/15 text-xs font-mono text-zinc-100 shadow-2xl transition-opacity duration-300';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+        }, 2600);
+      }
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { showToast(msg); }).catch(function () { fallbackCopy(text, msg); });
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg);
+        } catch (e) {
+          showToast('Copy unavailable in this browser.');
+        }
+      }
+
+      function renderSystemsLedger() {
+        const el = document.getElementById('systemsLedger');
+        if (!el) return;
+        el.innerHTML = SYSTEMS.map(function (sys) {
+          const tags = sys.tags.map(function (t) {
+            return '<span class="font-mono text-[11px] text-zinc-400">' + escapeHtml(t) + '</span>';
+          }).join('<span class="text-zinc-700">·</span>');
+
+          return (
+            '<button type="button" data-inspect-repo="' + escapeHtml(sys.id) + '" class="system-row w-full text-left py-6 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-lg group block">' +
+              '<div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start">' +
+                '<div class="sm:col-span-2 flex sm:flex-col items-center sm:items-start justify-between gap-1">' +
+                  '<span class="font-mono text-xs text-red-500 font-semibold">' + sys.num + '</span>' +
+                  '<span class="font-mono text-[11px] text-zinc-500">' + escapeHtml(sys.language) + '</span>' +
+                '</div>' +
+                '<div class="sm:col-span-9 space-y-2">' +
+                  '<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">' +
+                    '<h3 class="font-mono text-base sm:text-lg font-semibold text-white group-hover:text-red-400 transition">' + escapeHtml(sys.name) + '</h3>' +
+                    '<span class="font-mono text-[11px] text-zinc-400">' + escapeHtml(sys.metric) + '</span>' +
+                  '</div>' +
+                  '<p class="text-sm text-zinc-400 leading-relaxed">' + escapeHtml(sys.summary) + '</p>' +
+                  '<div class="flex flex-wrap items-center gap-2 pt-0.5">' + tags + '</div>' +
+                '</div>' +
+                '<div class="hidden sm:flex sm:col-span-1 justify-end pt-1">' +
+                  '<span class="row-arrow custom-icon w-4 h-4 text-zinc-500">' + TDB_ICONS.arrowUpRight + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderSkillsSpec() {
+        const el = document.getElementById('skillsSpecTable');
+        if (!el) return;
+        el.innerHTML = SKILLS_SPEC.map(function (row) {
+          const proofLinks = row.proof.map(function (repoId) {
+            return '<button type="button" data-inspect-repo="' + escapeHtml(repoId) + '" class="font-mono text-[11px] text-zinc-300 hover:text-red-400 underline decoration-white/20 hover:decoration-red-500 underline-offset-4 transition">' + escapeHtml(repoId) + '</button>';
+          }).join('<span class="text-zinc-700 mx-1.5">/</span>');
+
+          return (
+            '<div class="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-start">' +
+              '<div class="sm:col-span-4">' +
+                '<div class="text-sm font-semibold text-white">' + escapeHtml(row.domain) + '</div>' +
+                '<div class="mt-1.5 flex flex-wrap items-center">' + proofLinks + '</div>' +
+              '</div>' +
+              '<div class="sm:col-span-8 space-y-1.5">' +
+                '<div class="font-mono text-xs text-red-400/95 leading-relaxed">' + escapeHtml(row.stack) + '</div>' +
+                '<p class="text-sm text-zinc-400 leading-relaxed">' + escapeHtml(row.detail) + '</p>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function openRepoModal(repoId) {
+        const sys = SYSTEMS.find(function (s) { return s.id === repoId; });
+        if (!sys) return;
+        document.getElementById('modalCategory').textContent = sys.domain + ' · ' + sys.language;
+        document.getElementById('modalTitle').textContent = sys.name;
+        document.getElementById('modalDesc').textContent = sys.summary;
+        document.getElementById('modalGithubLink').href = sys.url;
+        document.getElementById('modalArchList').innerHTML = sys.architecture.map(function (line) {
+          return '<li class="flex items-start gap-2.5"><span class="text-red-500 font-mono">→</span><span>' + escapeHtml(line) + '</span></li>';
+        }).join('');
+        document.getElementById('modalTags').innerHTML = sys.tags.map(function (t) {
+          return '<span class="px-2.5 py-1 rounded bg-black border border-white/15 font-mono text-[11px] text-zinc-200">' + escapeHtml(t) + '</span>';
+        }).join('');
+        document.getElementById('repoModalBackdrop').classList.remove('hidden');
+      }
+
+      function closeRepoModal() {
+        document.getElementById('repoModalBackdrop').classList.add('hidden');
+      }
+
+      // Scroll-Spy for Left Editorial Rail Navigation
+      function initScrollSpy() {
+        const sections = ['systems', 'skills', 'contact'];
+        const links = document.querySelectorAll('[data-section-link]');
+        function onScroll() {
+          let current = 'systems';
+          const offset = window.scrollY + 220;
+          sections.forEach(function (id) {
+            const sec = document.getElementById(id);
+            if (sec && sec.offsetTop <= offset) current = id;
+          });
+          links.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('data-section-link') === current);
+          });
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+
+      // Complex Multi-Layer Mechanical Cursor
+      let cursorAnimId = null;
+      function initComplexCursor() {
+        const core = document.getElementById('cursorCore');
+        const gimbal = document.getElementById('cursorGimbal');
+        const hud = document.getElementById('cursorHud');
+        const hudMode = document.getElementById('cursorHudMode');
+        const hudCoords = document.getElementById('cursorHudCoords');
+        const spotlight = document.getElementById('ambientSpotlight');
+        const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        if (!core || !gimbal || !hud || !finePointer) return;
+
+        document.body.classList.add('custom-cursor-active');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let gimbalX = mouseX;
+        let gimbalY = mouseY;
+        let hudX = mouseX + 24;
+        let hudY = mouseY + 22;
+        let visible = false;
+        let currentMode = 'SYS';
+
+        function spawnShockwave(x, y) {
+          const wave = document.createElement('div');
+          wave.className = 'cursor-shockwave';
+          wave.style.setProperty('--rx', x + 'px');
+          wave.style.setProperty('--ry', y + 'px');
+          document.body.appendChild(wave);
+          setTimeout(function () { if (wave.parentNode) wave.parentNode.removeChild(wave); }, 480);
+        }
+
+        document.addEventListener('mousemove', function (e) {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (spotlight) {
+            spotlight.style.background = 'radial-gradient(560px circle at ' + mouseX + 'px ' + mouseY + 'px, rgba(239, 68, 68, 0.08), transparent 65%)';
+          }
+          if (!visible) {
+            visible = true;
+            core.style.opacity = '1';
+            gimbal.style.opacity = '1';
+            hud.style.opacity = '0.9';
+          }
+          core.style.transform = 'translate3d(' + mouseX + 'px, ' + mouseY + 'px, 0)';
+          if (hudCoords) {
+            hudCoords.textContent = String(Math.round(mouseX)).padStart(4, '0') + ',' + String(Math.round(mouseY)).padStart(4, '0');
+          }
+        });
+
+        document.addEventListener('mouseleave', function () {
+          visible = false;
+          core.style.opacity = '0';
+          gimbal.style.opacity = '0';
+          hud.style.opacity = '0';
+        });
+
+        document.addEventListener('mousedown', function (e) {
+          gimbal.classList.add('cursor-down');
+          if (hudMode) hudMode.textContent = 'LOCK';
+          spawnShockwave(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('mouseup', function () {
+          gimbal.classList.remove('cursor-down');
+          if (hudMode) hudMode.textContent = currentMode;
+        });
+
+        document.addEventListener('mouseover', function (e) {
+          const inspectEl = e.target.closest('[data-inspect-repo]');
+          const linkEl = e.target.closest('a');
+          const btnEl = e.target.closest('button');
+          if (inspectEl) {
+            currentMode = 'INSPECT';
+            gimbal.classList.add('cursor-hover');
+          } else if (linkEl) {
+            currentMode = 'LINK';
+            gimbal.classList.add('cursor-hover');
+          } else if (btnEl) {
+            currentMode = 'EXEC';
+            gimbal.classList.add('cursor-hover');
+          } else {
+            currentMode = 'SYS';
+            gimbal.classList.remove('cursor-hover');
+          }
+          if (hudMode) hudMode.textContent = currentMode;
+        });
+
+        function animate() {
+          gimbalX += (mouseX - gimbalX) * 0.16;
+          gimbalY += (mouseY - gimbalY) * 0.16;
+          const targetHudX = mouseX > window.innerWidth - 135 ? mouseX - 110 : mouseX + 24;
+          const targetHudY = mouseY > window.innerHeight - 48 ? mouseY - 28 : mouseY + 22;
+          hudX += (targetHudX - hudX) * 0.14;
+          hudY += (targetHudY - hudY) * 0.14;
+          if (visible) {
+            gimbal.style.transform = 'translate3d(' + gimbalX.toFixed(2) + 'px, ' + gimbalY.toFixed(2) + 'px, 0)';
+            hud.style.transform = 'translate3d(' + hudX.toFixed(2) + 'px, ' + hudY.toFixed(2) + 'px, 0)';
+          }
+          cursorAnimId = requestAnimationFrame(animate);
+        }
+        if (cursorAnimId) cancelAnimationFrame(cursorAnimId);
+        animate();
+      }
+
+
+      // Precomputed Ultra-HD Photorealistic ASCII Leader Portrait (166x104, 21-tone monochrome + crimson rim)
+      const ASCII_PORTRAIT = {"cols":166,"rows":104,"lines":["                                                                                                                                                                      ","                                                                                                                                                                      ","                                                                                                                                                                      ","                                                                                                                                                                      ","                                                                                                                                                                      ","                                                                                                                                                                      ","                                                                            '\";;,`          '                                                                         ","                                                                          `\"::I!!llI,,^,\"  '.                                                                         ","                                                                    ':;Ill:\":^.`l>iIl,\",I,\"\" . ,` '^                                                                  ","                                                                .,,;<-_+>l,:Il;,\"^::^,`:~>;;::^\"^     . `^                                                            ","                                                             ,i~_~!i!;\"`           . '\"`:lI<__~!:`'.     `^.                                                          ","                                                          `;i+?_>l>>l\"'  `^`.             ^,;llli<il^      '^                                                         ","                                                        ' `l>~+~<_-+iil;I!l:^:,.           `^,i<l:\",\",\"`    .,                                                        ","                                                          .;~+>~<<>;,!i;\". `. ^`          \"i+<:::`.   ..      '                                                       ","                                                     .,.';l\"..;<>!;::^^..                ,lI!il\"^``^`.         .'                                                     ","                                                    .^,!_<, ^;;l:  ^<>;^         .    ^'.`;I;l:'. ..',` `.   ..  '                                                    ","                                                    .`>]?!;!+_~l:'<?i>:.^`   .     ''^,  `;!<i\"'      ;^`:.    '`\"\"                                                   ","                                                     ;>:.l++++>!I`+-;.^        .  ':'\"  .:!<~!:\".        ^!,     .l^  ..                                              ","                                                   .Il  `>-[]<!:`\">;             .\"^`\"^^`\":,\"\",^`         `l.    .`;\" ^;:                                             ","                                                   ^i    ,_[]<:'   ,     .         ',,^    ';I^            `I.     `~; \"I                                             ","                                                   '     ;+?~!:                   .   .  .``^`             `\"     ..:ii``;                                            ","                                                     .^l>+~?->,'                  ..  ..  '.      .        'l\"    `:>i^^,ii                                           ","                                                     .!]){!\"::^`                .^^^'.`^^.   ':!;^^.      . ^l      \"!-l:>?i                                          ","                                                '.   .\"!>l,.      `;:I!<~!^\"^',l__+~_??_<!l\".`,l;.       \";`   '.     I+l!!!.                                         ","                                                 `      ^\" `::l~-?]?[1(({[{}][}(||//fjj/{[?~i;:..         \"I:        `;ii:.                                           ","                                              `^'           `>]{tnnxrff/jnxrfruucununnrf/{}]?_>l:'         ^:;`      ^!:^i,                                           ","                                                ^          :_1jnucvcvuuuzczcXYUUYuunnnnr/){}]-~il,'.        .^       \"ii,^\"^                                          ","                                                 ..       `-(juzU0Z0QLJJJCCCQQCJYvunnnurft){[?_><i;^.``             .^!ll~:^                                          ","                                                   \"`    '!)rvYJQZwqqqwwwmmmmZ00LXzvuuvurt()}]]_~+<I' ''           ^` `i\"^l,                                          ","                                                     `..'l]ruzULOqbhhhkbbqqwwmmZOQLLJXXvnj|(1}]?-+++>l;:^`    ..  .^;\"^,l:':                                          ","                                                      .;-|rxucYCOpka**ookdpmwwqppdqwZCUzuxf/)){[]-_+-][[+;'  ` '` .. ^,,.,\"                                           ","                                                       !/rrxvYLZwqbkkkhakdpwmwddbdqZCUXvunrjf/|(11}][1(/j)+;  '.^` `  ^\". ,                                           ","                                                      ,/xtnULQOZZZZZZ0ZmZZOOOZOLLJJXzuxrt|(()}]]?--{tjrvnurt(~`  ,\"  '...^`                                           ","                                                      Irruvftf|tfrrrj|ftfnvXYYcnj(1{[-?<>;^`'.     '![|vzuuuvz{. `,' '\"  \".                                           ","                                                  .\"  \"j([i;!;;l;I;^  `;;<}|f/|){+il\".                `!tzzuncul' ^`'^                                                ","                                                      \"r~ 'li:;;:. ..  ^:I+)nv/{{_i;\"^`..  ^`'.`,,:::,,I<(xcvzv!^`'``  :>+I                                           ","                                                   <{'`f(][_<+~|)}!  ,\"\">_}n0bLr|}~!:\";!i[X|-.  <}l^.^I>+]tXYYv>^:.. ,_+!l]<                                          ","                                                  +]t{'fxj)iI}Z*ni` .{)-{jjYwhwYf]~>;!ii1JbUi.^~jr_!,:I!+]|nYUX]^\"`.I<?]~;^{;                                         ","                                                  f-(|lnzYvr((LqZr}[[[}jYYUQpkmJf]+_+i~(||/t|[-]-><-~~_-?[)xXUU(^,!><!<?<!;??                                         ","                                                 ,r[zX_nY0ZQYxjjtff||tcL0QQmaawY/[]]]}[)ff/)}]_~~+-?[{{111/nYUUrl:!^^!!__i>?\"                                         ","                                                  [jYv?nYOwqqwZO00ZZwqdqmZOp*k0u([{{{(/jrnuuunnxxxnnnnrfttrzUXcn+,\"\".`'I]!?;                                          ","                                                   |Jc{nUZdbkkhhkbbhaakqO0Ob*b0vt1[]{1|juXYYUUJJCUUYzcnrrnzUUznt_!+iI' <~~;                                           ","                                                    |L(rJZpkho**ao*#M#kOQOq*MdLzxnf__]{tuYCO00O00CCXurrjrvYUYur)!Il;^.![-;                                            ","                                                     rurCOwdho#WWWMohkwQOwk8WmUvxvv)}[])xXLQOQZQQCYcurjxnncXvrft};  ])>]!                                             ","                                                     ,vuUQmwdh*##okwZ0ZbwmbobQYcrttfjr(_)nYCQLUJUzvnxjfnvxxnjf//f?:l([?i                                              ","                                                      ?vvL00wpdbdqZLZpLv|{nCUur)_l:!<?-:_(rvUUXXvxrjt|/frrffft/trx[~>j[                                               ","                                                      ~XrXUJOZZZwZ0wbhqn~!-|(?<:..^' `;l_1(fnvurjjt|())|/ttt|tt/n{1tf)                                                ","                                                      `1fzzJLLLLLQwbddwLn[]+!::^.   `l<+?{)||||//|()}][}{)))ttttr:\";,                                                 ","                                                        )nuXUYYXXJXuur|?+i~+ll]{-;.. ..^:lii<-[{1){[]??--}))tftr{                                                     ","                                                        ?nrvcvczn}!I>]//{{{/uXr({_>l;;:;I^   ^I<]}}]??-+_]1|/f/x+                                                     ","                                                        :vnrvcXv]^.':il~?{)11({__?-<!;\"'..  .' ,_[[]]+~_]}{))(|jl                                                     ","                                                         )znuzXv]l~{))|xYLphbZmpZUnt)[_>ll<-?+I~][]--__-]}{{11(|^                                                     ","                                                         ^fnxuzXr|cQZOLUYYXznjrj/1[]]][}}}))1{}[[???__-_-][}[{{).                                                     ","                                                          !jrxnuuucYCCUzvrt{+++~___-?][{{{}]]}}]-++_-+++_-]]}]()                                                      ","                                                           _xxrnnucczXJQLJXczcxfjrjtt|)){}]}}[]??___++<<<++_?]f{                                                      ","                                                            -fxxuzYYUJ0mppppddqZLYXzvxj/))))({[]?-_+>>><~<>~_}n{                                                      ","                                                             !1jrxcYJL00Zqpqm0LCUcnnnxf|)((1{[?-+<<>!iiiil!+-)n{   \"                                                  ","                                                              '~)tfvXzzzYCLUvffnvnj/1{{{{}[]-+<<i!lll!l;:li+-)t{   ^I.                                                ","                                                                .>[)|fjjnr//({)(()1]+~+~_+>i;I;I;::,\"\"^\":;!<?1t>   ^;l,                                               ","                                                                  '_ii+??_~_+<~++<!I;:,\"^^^`'```^'.   .^\";!~-{_    ^:::;^                                             ","                                                                   -/?l`  .'...'' ..                  '\";l>++!     `^`..^:^                                           ","                                                                   ~nr/]<l,'.    .                  '^,:;li!,      '.   .^;l`                                         ","                                                                 `!!frff/([-i;^'..               .'`^\",:;I;^            ..'^\"^'`.                                     ","                                                                ,>: {unxjt/)}?_<l:^^^^\"\"\"\"^^^^^^^\"\",,::ll;`                    '^\":,^'                                ","                                                            .`\"!~\"  <uvzvrt/|(1[_<i>>!l;;;IlllllIIIl!!!!;'                        .`\",:;:`                            ","                                                        .^:;;I>~:   ]ruczznj/)}]-+<iiii><~-?-_~<>>>>>il:^`                ..'  ......'^\";l!!I\"'                       ","                                                   .^,;l!!lI;i<,   >jtjnvczcurjtt|)1{{))()1{}]?+++<>illIl.              ..'^` ...''``^^^^^,;I!>il:'                   ","                                               '^:;l!!!!!lIlii^   ^ruj|/juunxxrxrft/()))(()1}?-++~~~~~~_^ '..        ...'`^^. '.`^^^\"^^\"\"^\",,,:Ili>>!;^               ","                                          .^,Illl!!!Il!lII!>>:   '>Xznr|(frrrjft/()1)(|||()}]_+_--?]]}{I `'.'.....  ..`^^\"\"^  ^`\",\",,,,\",,\",,:::::;Il!iii!;`          ","                                      '^:Ill!!!!llllllI;I!>>i`   ~ljJvXvffjjfffffttfttft|){[]]][[{)/t|>'\"^`````''. ..`\",,,^^  \"\",::;::::::::,,,:,,::::;;;!i>>l,       ","                                 .`\":Illl!!!!ll!!ll!!lll!i>!:   ,+i<YUJLzrxnxrjjrrjrrrxxjt({{)(trnj1<:\"::,\"^^^^^^^`..,;II:`.  ,:::;:;;:;;;:::,,:,\",,,::;;;::;li>iI^   ","                            `\"\",::;Il!!!!!l!ll!lllll!!!!iiil   \"~i<ifLQO0YzXXXXXzzzYXXXznjfjnczu/_: ':;;:::\"\",::,:\"`\",`.    .\"::;;;IllIIII;;;;;::,,,,\",:,:::;;:;Il!i!!","                         ',:;::Ill!!!!!i!!!!!!!!!!!ii!!iiil.  \">>>i<]cZZZm0CQ00O0QQ0QQ00LJYvj{~:..`:l;:::::::::;;,\".    .^:;;:;;I;IllIlllIllII;;;:,,,\",\"\",\"\",::,:::I!>","                        ;:,llll!!!!ll!!ii!!!!i!iii!!!!!!i!^  .><i>>!!<)uCZqppddbdpwZ0LUzj{~:'.'\"::l!l;;:::;;;;II;,I;^^,;;;;:;;I;IllllllllllllII;;;::,::::,\"\",\"\"^^\";!!!","                       i:\"!iiiii!!i!!iii!!!!!i>>i!!!l!!i>;   ,><<>ii!I,,!~}tjrrj/1]_>l:^`^^,;;;;l!!!lI;;:;;;IllIII!!!;\"\",:I;IIllllllllll!l!!lIIII;;;;;;;;::,:;,^:III;;","                      i:^>i>>>ii!i!!!iiiiiii>>iiii!!lli>l   ,:iii~<illII:,\"`\"\"^. .'^\":;Il!llI;lll!lll;;;;;;llllIl!!!lIlI:,^,Ill!ll!!!!l!!i!!!llllIIlI;;;;;;;;,:I;,\"\"^^","                     !!`i>i>i>i>ii!iiiiii!!iiiiii!!l!>>l`  ;,:!ii>!>ii!l!ll;;;,,:Il!!llll!;;;il:!!lIlIII;II;I!llll!!!lIlI`  l!!!ll!!!ii!i!!!!lIllIIllIlI;II;,Il:,\"`...","                    :>\":<iiiiiii!iii!!i!!!iiiii!!!!li>i\"  ,l^:!>>>;Ii!iiii!!lIll!!l!!ii!;^^;>l:ii!lI;;IlllIl!lIl!ll!!ll,   ;!!!l!!!!!i!!!!!!!lllIIIlllllll:,!l:\"^'    ","                    !l'l>i>iiii!i>i!!iii!!ii!iii!ll!>i;   !:\";i>><!:l!!!!!llllIIIIli>i;\"^,i<l\">>ilI;;;;lll!!!!lII!il!l^  .;!!!l!!!!i!ll!!!!i!l!lI;I!!llll;,!l,^`.     ","                   \"i;'iiiiii!!i>>iiiiiiii!!!iii!lli>l.  \"i\",Ii>i>il;;!i!l!!!lli!ii!;,\",l<<;^i>i!I;:;Il!iii!!!!!!!!!I   ^;l!!!!ii!!!!llll!i!llIlIII!!!!!;,!l:\"'.      ","                   Ii:`i!!ii!!!i>>!!!ii!i!!!!iiill!>>,   !l,\";i>>>iilIIIl!i!!i>>ilI:\",;i~>:'!>!!l;:;;l!iiiii!!!!>!!;   :lIliiiiiii!l!II;l!!!lllIIIl!i!!;,il,^'       .","                  .l!\"\">i!i!!!!iiiiiiiiii!iiiii!ll><I   .>:\":li>i>>il;;ll!!!iii!I;;:;li<i;`I>i!l;:;ll!iiiii!!iiiii:  .;!l!!iii>>i!lII;;;l!!llll;I;llll;^!!,\"`.        ","                   l!`,>i!l!!!!i>iiiii!i>i>i>ii!l!<i^   Ii,^,!>i!i>i!lIll!iii!ll:;;Il><l:`I<i!lI;;Il!iii>>iii>>ii\"  \"l!l!!!i>i>>il;;;::;l!!!llII;IIll;^!!:\"'.         ","                  \";l';>i!!!!!iiiiiiii!iiiiiii!lli>;    iI,,;!ii!iii!lll!!i>!I:,\":Il><!:':<>ilI;;Il!iii>iiiii>>i'  :ll!ll!ii>>>il;::,:;Ill!!llI;;lIll^Ii:^'           ","                  l:l.;>!!!!li>>iiiiiii>>iiii!l!!>i^   ;>;\",l!ill!ii!!lliii!;:^\":I!<~l,`,>>ilI;;Ill!!i>>ii!i>>!  `Illlll!iii>>i!;::\"\",:;Ill!llI;;;II^;>;\"`.           ","                 ^;;I.;ill!!l!i>iiii>i>>iiiii!li>>I   .i!,^,liilll!!ii!ii!I;\"\":IIl<<l,^:>>il;;;Ill!ii>iiiiii>l  ,!!ll!!!iii>>>!l;,^^^,:;Ill!!lI;;;;^`iI,`.            ","                 :\",;.:!!!!lliiiii>>>i>>iiii!!li>i\"   :<!,^,li!llI!!i!!il:,\"\"Iill>~I^^:>>i!l;;;Il!ii>>>>ii>>;  lilllll!iii>>i!l;,\"^^\",:;IIlllII:::^ I!^'.             ","                 :^,;':!lllll!iiiii>ii>iiiii!!!i>l   .!>I\"^;!i!!l;I!!i!I:\"^\"l!lli<l\"`:i>>il;;;;l!!i>>>>>>><: .!!!lll!!!iiii!lI:,^^`^\"\",;l;llI;;:\"\" `i,.               ","                `;\",;^:lIIIlll!liii>>>iiiiiii!i>i,   ,>!;\":I!!!lI;Ill!l;:^:;!;l>~!,\":i>>!lIIIIIl!ii>>>>>>>^ ^i!lllll!!!!ii!ll;,^^``^`^,;Il!lI;,^^. !;^'... ....       ","                ^,\"^:\",;I;;Il!l!!!i>i>>>i>ii!!>il`   lil\"^I!!llI;;IIl!l:^,;IIIi~i,\";i<>!lIIIIl!!iiii>>><i. ,!!lllll!!!!!!!!I;:\"^``'``^,;;l!l;,^'. ^i\"`.   .....       ","                \"^^`^\",;I;;llIlll!!ii>>iiii!!i>i;   ^i!;^^;l!lI;:,:Il!;,\":;;li<i,^:i<>ilI;;Il!!i>i>ii><!  :!llllIll!!ll!lII;:\"^`'..'`^,;;llI:^.   l:`'.. .....        ","               .,`.`'^,:;;;l;;Ill!!ii>>>iii!ii>i,   ;i!;^\";IlI;:,\";;ll:^^,:l!<>:`\"l~<>!I;;;I!!i>i>ii><l  ;!lllIIIIIllIllII;:,^`'....`\"::IIl;\"'   `l^'......           ","               ^,^...',::;;:;;;Il!!!iiiiiii!ii>!`   IlI:^^;lII;,\",:;!I,^^:Il><I\"\";<<>!lIIIlll!ii>>>>>:  I!llIIIIIIllIIlI;::,`''.   .`^:;I;;,'    I,`...               ","               \"^\"^.  ^:::::,;;Ill!!i>iiii!iiiiI   `;II\"`^III;:,\"\",I!;\"^:I;l<!,,;>>il;IIIlll!!!ii>>>\"  I!lI;;;;;;lI;;;I;::^`     . .'\";;I;,`    ';^'                  ","              .^`^\"\"' '\",::,,;;;Illliii!i!iiii!:   \":;;,`\";I;\"\"^^\",Il:\"\"::Iii,:;><il;;;lllli!!ii>>i'  I!lI;;;;:;;II:::::\"^.      '...^:;;:^.    :\"`..                 ","              '```^\"\".'^\"\",,::;;;Illii!iiii!iil^   \":;:\"`,::,\"^`^^:II:\"\"\":!>;\":i<il;;;;lll!!iiiii!  .IlII;;::::::;;:::,\"`.      .^`..`,::\"'     :`'.                  ","              \"`.'``^```^\",,:,:;;;lliii!i!!!iil'   ^:;:^`\",\"^^```^;II,^^:li!:\"I>i!l;:;;l!li>i>>iI  `IlI;I:,:,:,,::,,,\"^`'.      '\"^''`^\"^'     .^'.                   ","              \"^`. ..``'^^\":,,::;;IIii!i!!i!iiI    \",:,\"`^^\"^''``,:I;\"^^:li;^,i>!lI;;Illl!!i>ii:  `;lI;;;:,\",,,:,:,,\"^`'.        `,`'.'`'      .'.    .'.'...         ","             '^`'''.  .``^,:,\"\":;;;;ii!!!!l!i!:    ^,,\"\"'^^^`'``'^:l:\"\"\"I!l:^li!lI;;;IlIl!ii!!\"  ^;;;;;;:,,\"\"\"\",,:,\"^`'.        .^`    .        .  .'^^`^^'..         ","             ``....'`'.''`::\"\"\",:;;;!i!!!!!!!l,    '^\",^'````'''`\":I:^^,l!;^,iil;;:;IIl!!ii!I'  ':;;;:::,^^^`^^^^^'''..                           `,:,^^`'..          ","             `''.    .'''^,\"^^^,::::!!l!!l!!lI^    .`\"\"^`''`'..'`,;;^`^:!;\"`IilI;:;;Ill!!il:  .\"::::,^^`'`.....                                  \"::,`.'..            ","            .'.'.      .`^,^``^\"::::!!!!!!!!l;'     .^\"``..'  '^`\";:^`^;!:^,!lI;:::;;lll!I:  .;I:::,\"^^`^`.......                               ^,\"` l[               ","            '. .`.     .`^^`''^\",,:,I!l!!llll:.     .\"^`'. ...'`^,,^`^,l;\"^Ill;:::::;l!!;\"   :;;:\",\"\"^^^`'....                                  `''^</r{;.            ","            '.  ^\"^'. ..`^'''.^^^\"\"\";!lllIll;:      .\"^''  ...``^,\"``,I!:\":ll;;::::;;ll:^   ':;:,,\",,\"^^`'''...                                  :]/rjtjf1<.     ..   "],"shades":["0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000000166661000000000010000000000000000000000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000000000016666B66666616100110000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000001666666661116BB66616661101061011000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000001666BGGBB666666611661616BB6666161000001011000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000006BBGB6B66610000000000010161666BGGB66111000001110000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000016BBGGB6BB6610011110000000000000166666BBB6100000011000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000001016BBBBBGGBBB666B66166100000000000116BB6616666100001700000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000016BBBBBBB66BB66101101100000000006BBB666110001100000010000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000001611661116BBB666111100000000000000006666B611111110000000001100000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000116BGB6016666001BB610000000001000011116666611011161011000110010000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000011BGGB66BGB661BGBB611100010000011160016BBB110000006116100001127000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000006B616BBBBBB61BG61100000000100161100166BB6611000000001C60000018100110000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000166001BGGGBB611B600000000000001111611116616611000000000171000011770287000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000001B00006GGGB610006000001000000000166100001661000000000000171000001E8078000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000001000006BGB66000000000000000000010001001111100000000000001200000117DE22800000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000116BBBGGB610000000000000000001100110011000000100000000176000017DD227EE0000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000001BGLLB666110000000000000000111111111100016B611100000010170000001DJ88EKE000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000011000166B6610000001666BBBB111166GGBBGGGGB661116661000000017100011000008E9EE9100000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000010000001101666BGGGGGLLLLGLGGGGLLLQQQQQQLGGBB66110000000007770000000018EE810000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000111000000000001BGLQVVQQQQQQQQQQQVVVVVVVVQQQLLGGGB66100000000027710000002E82E70000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000100000000006GLQVVVVVVVVVVVVVVaaaaVVQVVVQQLLGGGBB6611000000001100000007EE8272000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000001100000001GLQVVaffffaaaaaaafaaaaVVVVVVQQQLLGGGBBB61111000000000000012E99E82000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000006100001BLQVaafffkkkffffffffffaVVVVVVVQQLLGGGGBBB61011000000000002202E2298000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000011116GQVVaafkkkkkkkkkkfffffffaaaVVVQQLLLGGGGBBBB66611000011001282289827000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000016GLQQVVaafkkpppppkkkfffkkkkkffaaVVQQQLLLGGGGBHHHHC6100101101102882870000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000BQQQQVaaffkkkkkppkkkfffkkkkkfaaaVVVQQQQLLLLHHHMMRSNC60011220100281070000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000006QQQQaaffffffffffffffffffaaaaVVVQQQLLLLGGGGGGMRRRWXXSSND10077001121210000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000006QQVVQQQLQQQQQQLQQQVVVaaVVQLLLGGGBB61111000001BHMWXXXXXXN1027202700710000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000011001QLGB6B666666100166BGLQQLLLBB66100000000000000001CSXXXXXX8102222000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000006QB016B6666101100166BLQVQLLGB661111001111166666667DNSXXXXD21221008EE70000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000BL11QLGGGBBBLLLB00661BGGVfkaQLGBB6666BGaLG100BG61116CCISXccXD271106ID99KE000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000BGQL1QQQLB6GfpVB101LLGLQQafkfaQGBB6BBBLakaB11BQQG7666BBHNXccXI27217DIID94P700000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000QGLL6VVaVQLLakfQLGGGGQaaafkkfaQGBGBBBLLLLQLGGGGBCHBBGGGHNSXccN278DDDDIDEAKK00000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000006QGVVGVafffaQQQQQQLLQVaffffppfaLGGGGGGLQQQLGGGBBBGGGMMMMMSXcccS87822CDIIEFK100000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000GQaVGQaffkkffffffffkkkfffkpkfVLGLLLLQQQVVVVVQQRRWWWRRRRSSXcXXXD7223228JEK7000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000LaVLQafkkkkkkkkkkppkkfffkpkfVQLGGLLLQVVaaaaabbbbbWWWRSXXccXXSIDED830DEE70000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000LaLQafkkppppppppppkfffkppkaVQQQGGGLQVaaffffggbbbWRRRSXcccXSND88832DJJ700000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000QVQaffkkppppppppkffffkuufaVQVVLLGGLQaaffffgbbbWWRRRSXXXXSSSN800JOEJ8000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000006VVafffkkppppkffffkffkpkfaVQQQQQQLGLVaafaabbWWWRRRRXSSXSSSSSJ78OJJE0000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000GVVafffkkkkkfafkaVLLVaaVQLG66BBGG6GLQVaaaWWRRRRMMRSSSSSSNSSTJEETJ00000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000BaQaaaffffffffkpkVB6GLLGB611110166GLLQVVVRRRRMMMMMSSSSNSSSXOOTTO000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000001LQVVaaaaaaffkkkfaVGGBB661100016BBGLLLLLLQRMMMLHHMNNNNSSSSS82770000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000LVVVaaaaaaVVVQLGBBBB66GLG611011166BBBGGLLLLGGHHHHNNNSSSSN00000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000GVQVVVVVVGB6BGLQLLLQVVQLLGB666666100016BGGGGGHHCHINNNSSSD00000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000006VVQVVVVG1116B6BGLLLLLLGGGGB666111001106GGGGHCCHHINNNNNS800000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000LVVVVaVG6BLLLLQaakkkffkfaVQLGGB66BGGB6BGGGGHHHHHINNNNNN200000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000001QVQVVVQLVfffaaaaVVVQQQQLGGGGGLGGLLLLLGGGGGHHHHHIIIINNN100000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000BQQQVVVVVaaaaVVQQLBBBBGGGGGGGLLLGGGGGGGBBGGCCCHIIIIINN000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000GQQQVVVVVVVaaaaVVVVQQQQQQQLLLLGGGLGGGGGGGBCCCCDDIIISN000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000GQQQVVaaaaffkkkkkkkfaaVVVQQLLLLLLLGGGGGBBCCCDDDDIISN000000000000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000BLQQQVaaafffkkkffaaaVQQVQQLLLLLLGGGBBBBCCCCC88DINSN000700000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000001BLQQVVVVVaaaaVQQVVVQQLLLLLLGGGBBBB666777777DDINSN000281000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000001BGLLQQQQQQQLLLLLLLGBBBBGBBB666666666111677DINSD000299700000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000001GBBBGGGBGBBBBBBB66661111111111110001116CDINI0000288882000000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000GLG610011111110110000000000000000001167CDDD00000222112820000000000000000000000000000000000000000000","0000000000000000000000000000000000000000000000000000000000000000000BVQQGB661100001000000000000000000116666CC6000000110001299200000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000166QQQQQLGGB61111000000000000000111166666610000000000001112721110000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000006B60LVVQQQQLGGGB66111116611111111166666666100000000000000000000127872100000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000111BB100BVVVVQQQLLLGGBBBBB6666666666666666B661000000000000000000000000112788710000000000000000000000000000","00000000000000000000000000000000000000000000000000000000116666BB6000GQVVVVVQQLGGGBBBBBBBBBGGGGBBBBBBBB661100000000000000001110011111111678E886100000000000000000000000","0000000000000000000000000000000000000000000000000001166666666BB6000BQQQVVVVVVQQQQLLLLLLLLLLLGGGBBBBBB6666100000000000000111110111111111111667DED8710000000000000000000","00000000000000000000000000000000000000000000000116666BBB6666BB10001QVQLLQVVVQQQQQQQLLLLLLLLLGGGBBBBBBBBG10111000000001111111101111111111111666677DDDD61000000000000000","00000000000000000000000000000000000000000011666666B6666666BBB60001BVVVQLLQQQQQQQLLLLLLLLLLLGGGBGGGGGGHM6011111111100111111110011161666616666666666667CDDDD710000000000","00000000000000000000000000000000000000116666BB66666666666BBBB1000B6QaVVVQQQQQQQQQQQQQQQQLLLGGGGGGLLRRMB11111111111011116661100166666666666666666666666666CDDD860000000","0000000000000000000000000000000001116666666BB666666BB6666BBB60006BBBaaaaVQQVQQQQQQQQQQQQQQLLLLLQQWRLB666661111111111166666110066666666666666666666666666666667DDD71000","00000000000000000000000000001116666666BBBB6666666666B6BBBBB60001BBBBQafffaVVaVVVVVVaaVVVVQQQVVVVQG6016666666166666616611000011666666666666666666666666666666666677CDD8","0000000000000000000000000166666666666BBBB6BBBBBB6B6BBBBBBB61006BBBBBGVfffffaffffffffffffaaaVQLB611166666666666666661000011666666666666666666666666666666666666666666CC","0000000000000000000000006666666BBBB66BBBBBBBBBBBBB6BB66BBB1001BBBBBBBBLVafkkkkkkkkfffaaVQLB6111166666666666666666666116666666666666666666666666666666666666666611166B6","00000000000000000000000B61BBBBBBBBBBBBBBBBBBBBBBBBB666BBB60006BBBBBB66666BGQQQQQQLGGB6611116666666BB66666666666666BBB611666666666666666666B666666666666666666661666666","0000000000000000000000B61BBBBBBBBBBBBBBBBBBBBBBBBBBB66BB600066BBBBBB666666111111011116666B6666666B6666666666666666B666666616666B666BBB6BBBBBB6666666666666666666666611","000000000000000000000B61BBBBBBBBBBBBBBBBBBBBBBBBBBB66BB61006666BBB6BBBB6B66666666666666666666B66B666666666666B6666666666610066B6666BBBBBBB6BB6666666666666666666611111","000000000000000000006B66BBBBBBBBBBBBBBBBB6BBBBB6BBB6BBB60066166BBB66BBBBBBB66666BB66BBBB6116B66BB6666666666666666666B66600066B666BBBBB66BB6B6666666666666666B666110000","00000000000000000000B616BBBBBBBBBBBBBBBBBBBBBBBBB66BBB6000B666BBBB666B6B6B666666666BBB6116BB61BBB666666666BB666666B66610016B6B66BBBBB666BBBB66666666666666666611100000","00000000000000000006B61BBBBBBB6BBBBBBBBBBBBBBBBBB66BB61006B166BBBBB6666BB666B66BBBBB66666BB61BBB6666666BBBBB66666BB66000166BBBBBBBBB66666BBB6666666BBBB666B66111000000","00000000000000000006B61BBBBBBBBBBBBBBBBBBBBBBBBB66BBB6000B6616BBBBBB666666BBBBBBB666166BBB616BB6666666BBBBBBB6BBBB660006666BBBBBBB6666666BBB66666666BB666B661100000001","00000000000000000016B61BBBBB6BBBBBBBBBBBBBBBBBBB66BB60001B6666BBBBBB66666BBBBBBB666666BBB616BB66666666BBBBBBBBBBBB60016666BBBBBBBB6666666B66666666666661B6611100000000","00000000000000000006B16BBB66BBBBBBBBBBBBBBBBBBB66BBB10006B6166BBBBBB666666BBBB6666666BB6616BBB666666BBBBBBBBBBBBB10016666BBBBBBBB66666666BB6666666666616B6111000000000","00000000000000000016616BBBBBBBBBBBBBBBBBBBBBBB666BB60000B6666BBB6BBB66666BBBB6666666BB6616BBB6666666BBBBBBBBBBBB100666666BBBBBBB66666666666B66666666616B61100000000000","00000000000000000066616B66666BBBBBBBBBBBBBBBBB66BBB10006B6166BB666BBBB66BBBB661666BBB6616BBB6666666BBBBBBBBBBBB001666666BBBBBBB666661666666B6666666616B611100000000000","00000000000000000166616B666B6BBBBBBBBBBBBBBBBB6BBB60001BB6166BB666BBBBBBB666666666BB6616BBB6666666BBBBBBBBBBB6006BB66666BBBBBB6666111666666B666666611B6611000000000000","00000000000000000666616B66B66BBBBBBBBBBBBBBBBB6BBB60006B66166BB66666BB6B666166B66BB6116BBBB666666BBBBBBBBBBB6006B666666BBBBBB66661111666666666666610661110000000000000","00000000000000000616616B666666BBBBBBBBBBBBBBB66BB60001BB6616BBB6666BBB6661166666BB6116BBBB6666666BBBBBBBBBB601BB6666B6BBBBBB666611116166666666666101B61000000000000000","00000000000000001616616666666666BBBBBBBBBBBBBBBBB60006BB6666B66666666B666166B66BBB616BBBB66666666BBBBBBBBB101BB66666BB6BBBB666611111116666B66661110B611111011110000000","0000000000000000161166666666666BBBBBBBBBBBBBBBBB610006B66166B66666666666166666BBB616BBBB666666BBBBBBBBBBB106B666666BB66BB66666611111116666B66611101B611000111110000000","000000000000000011111166666666666BBBBBBBBBBBBBBB60001BB61166B6666666666616666BBB616BBBB666666BBBBBBBBBBB00666666666666666666611111111166666661100066111101111100000000","0000000000000001611111666666666666BBBBBBBBBBBBBB60006BB616666666616666611666BBB6116BBB6666666BBBBBBBBB6006B66666666666666666611111111166666611000161111111100000000000","000000000000000161111166666666666BBBBBBBBBBBBBBB10006666116666666666B6611666BB6666BBB66666666BBBBBBBB6006B666666666666666666111100011166666610000661111000000000000000","000000000000000611110016666666666666BBBBBBBBBBB600016666116666661666B6116666BB666BBB66666666B6BBBBBB6006B6666666666666666611000001011166666100001611000000000000000000","000000000000001111611016666666666666BBBBBBBBBBB6000666661666666111666616666BB666BBB66666666BBBBBBBB1006666666666666666666110000001111166661100006111100000000000000000","000000000000001111161111166666666666BBBBBBBBBB6100066661166666111166661166BB666BBB66666666BBBBBBBB00166666666666666666611100000011111166661000006111000000000000000000","000000000000001111111111116666666666BBBBBBBBBB6100016661166611111166661166B6616BBB666666B6BBBBBB6001666666666666666666111100000011111111110000011110000000000000000000","000000000000001111011111116666666666BBBBBBBBBB6000016661111111111666661166B616BBB666666666BBBBB60016666666666666666661111000000001611111100000011100001111111000000000","000000000000011111110011116666666666BBBBBB6BB6600001666111111111116666166B6616BB6666666666BBBB100166666666666666666611110000000011100001000000001001111111111000000000","000000000000011111111111116611666666BBBBB666B6600001166111111111116661166B616BB66666666B6BB661001666666661111111111111100000000000000000000000000016661111110000000000","000000000000011110000111116111166666BB66B666661000011111111111111666111666116B6666666666BB6600166666611111111110000000000000000000000000000000000166611111000000000000","0000000000001111100000011161111666666B6BB66666100000111111110011166611166616B6666666666666600166666611111111111110000000000000000000000000000000166106G000000000000000","00000000000011011100000111111111666666666666661000001111110111111661116666166666666666B6610006666661111111111100000000000000000000000000000000001111BQQL61000000000000","0000000000001100161110111111111116116B666666660000001611100111111611166661666666666666661000166666666611111111100000000000000000000000000000000006GQQQQQQLB10000011000"]};
+
+      let asciiAnimId = null;
+      function initAsciiPortrait() {
+        const canvas = document.getElementById('asciiPortraitCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let cw = 0, ch = 0, dpr = 1;
+        let pointerX = -9999, pointerY = -9999;
+        let needsRedraw = true;
+
+        function resize() {
+          const rect = canvas.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cw = Math.max(320, rect.width);
+          ch = Math.max(320, rect.height);
+          canvas.width = Math.floor(cw * dpr);
+          canvas.height = Math.floor(ch * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          needsRedraw = true;
+        }
+
+        document.addEventListener('mousemove', function (e) {
+          const rect = canvas.getBoundingClientRect();
+          pointerX = e.clientX - rect.left;
+          pointerY = e.clientY - rect.top;
+          needsRedraw = true;
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', function () {
+          pointerX = -9999;
+          pointerY = -9999;
+          needsRedraw = true;
+        });
+
+        // 15 smooth titanium-silver grayscale levels + 6 crimson rim-light levels
+        const shadePalette = {"1":"#28282d","2":"#362328","3":"#471d22","4":"#58181c","5":"#691216","6":"#3b3b40","7":"#483338","8":"#57292e","9":"#672024","A":"#76161a","B":"#4e4e53","C":"#5a4348","D":"#67363a","E":"#75282d","F":"#831b1f","G":"#616165","H":"#6b5357","I":"#784347","J":"#843236","K":"#902226","L":"#747478","M":"#7d6468","N":"#885054","O":"#923c40","P":"#9d292d","Q":"#87878b","R":"#8f7478","S":"#985e62","T":"#a1474b","U":"#aa3135","V":"#9b9b9e","W":"#a18689","X":"#a86c70","Y":"#b05357","Z":"#b73a3e","a":"#aeaeb1","b":"#b3969a","c":"#b97b7e","d":"#be5f63","e":"#c44347","f":"#c1c1c4","g":"#c5a7ab","h":"#c9898d","i":"#cd6b6f","j":"#d14d51","k":"#d4d4d6","l":"#d6b8bb","m":"#d9989b","n":"#db787b","o":"#de575b","p":"#e7e7e9","q":"#e8cacc","r":"#e9a7aa","s":"#ea8487","t":"#eb6165","u":"#fafafc","v":"#fadbdd","w":"#f9b6b9","x":"#f99194","y":"#f86c70"};
+
+        function render() {
+          if (needsRedraw) {
+            needsRedraw = false;
+            ctx.clearRect(0, 0, cw, ch);
+
+            const cols = ASCII_PORTRAIT.cols;
+            const rows = ASCII_PORTRAIT.rows;
+            // Scale cleanly to fill viewport height while preserving portrait proportions
+            const cellH = Math.max(6.4, (ch * 1.02) / rows);
+            const cellW = cellH * 0.54;
+            const totalW = cols * cellW;
+            const startX = Math.max(8, (cw - totalW) * 0.62);
+            const startY = Math.max(-10, (ch - rows * cellH) * 0.12);
+
+            ctx.font = '600 ' + (cellH * 1.08).toFixed(2) + 'px "IBM Plex Mono", ui-monospace, monospace';
+            ctx.textBaseline = 'top';
+
+            const radius = 125;
+            const radiusSq = radius * radius;
+
+            for (let r = 0; r < rows; r++) {
+              const line = ASCII_PORTRAIT.lines[r];
+              const shadeRow = ASCII_PORTRAIT.shades[r];
+              const py = startY + r * cellH;
+              if (py < -cellH || py > ch) continue;
+
+              for (let c = 0; c < cols; c++) {
+                const chChar = line[c];
+                if (chChar === ' ') continue;
+                const sKey = shadeRow[c];
+                const px = startX + c * cellW;
+
+                const dx = px - pointerX;
+                const dy = py - pointerY;
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < radiusSq) {
+                  const boost = 1 - Math.sqrt(distSq) / radius;
+                  ctx.fillStyle = boost > 0.42 ? '#ef4444' : (shadePalette[sKey] || '#d4d4d8');
+                  ctx.globalAlpha = Math.min(1, 0.78 + boost * 0.22);
+                } else {
+                  ctx.fillStyle = shadePalette[sKey] || '#7d7d8a';
+                  ctx.globalAlpha = 0.92;
+                }
+                ctx.fillText(chChar, px, py);
+              }
+            }
+            ctx.globalAlpha = 1;
+          }
+          asciiAnimId = requestAnimationFrame(render);
+        }
+
+        if (asciiAnimId) cancelAnimationFrame(asciiAnimId);
+        resize();
+        window.addEventListener('resize', resize);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { needsRedraw = true; });
+        }
+        render();
+      }
+
+      function init() {
+        hydrateIcons();
+        renderSystemsLedger();
+        renderSkillsSpec();
+        initScrollSpy();
+        initComplexCursor();
+        initAsciiPortrait();
+
+        document.addEventListener('click', function (e) {
+          const trigger = e.target.closest('[data-inspect-repo]');
+          if (trigger) openRepoModal(trigger.getAttribute('data-inspect-repo'));
+        });
+
+        const closeBtn = document.getElementById('closeModalBtn');
+        const backdrop = document.getElementById('repoModalBackdrop');
+        if (closeBtn) closeBtn.addEventListener('click', closeRepoModal);
+        if (backdrop) {
+          backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) closeRepoModal();
+          });
+        }
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeRepoModal();
+        });
+
+        const copyBtn = document.getElementById('copyBriefBtn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            const brief = [
+              'K. S. Praveen (@Terrificdatabytes) — Systems Developer & DevSecOps Engineer',
+              'Anna University Regional Campus, Madurai (AURCM)',
+              'Stack: Python, TypeScript, Flask, Socket.IO, React, GitHub Actions, Cloudflare Workers KV, Firebase FCM, Hash-Linked Blockchain, Steganography',
+              'GitHub: https://github.com/Terrificdatabytes | LinkedIn: https://linkedin.com/in/k-s-praveen'
+            ].join('\n');
+            copyText(brief, 'Recruiter brief copied to clipboard');
+          });
+        }
+
+        const dlBtn = document.getElementById('downloadIndexBtn');
+        if (dlBtn) {
+          dlBtn.addEventListener('click', function () {
+            try {
+              const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+              const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'index.html';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              showToast('Exported index.html for Terrificdatabytes.github.io');
+            } catch (e) {
+              showToast('Export unavailable in this browser.');
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
