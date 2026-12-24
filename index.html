@@ -162,6 +162,82 @@
       100% { opacity: 0; transform: translate3d(var(--rx), var(--ry), 0) scale(1.65); }
     }
 
+    /* Mobile Touchscreen Mechanical Tap Reticle (Matches Desktop Cursor) */
+    .touch-reticle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      margin-top: -28px;
+      pointer-events: none;
+      z-index: 9999;
+      color: var(--crimson);
+      will-change: transform, opacity;
+      animation: touch-reticle-life 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .touch-reticle .touch-brackets {
+      transform-origin: 28px 28px;
+      animation: touch-bracket-lock 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .touch-reticle .touch-ring {
+      transform-origin: 28px 28px;
+      animation: touch-ring-spin 0.56s ease-out forwards;
+    }
+
+    .touch-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 2px;
+      background: rgba(7, 7, 9, 0.9);
+      border: 1px solid rgba(var(--crimson-rgb), 0.45);
+      color: #f4f4f5;
+      white-space: nowrap;
+      will-change: transform, opacity;
+      animation: touch-hud-life 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .touch-hud span {
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    @keyframes touch-reticle-life {
+      0% { opacity: 0; transform: translate3d(var(--tx), var(--ty), 0) scale(1.35); }
+      20% { opacity: 1; transform: translate3d(var(--tx), var(--ty), 0) scale(0.95); }
+      72% { opacity: 0.9; transform: translate3d(var(--tx), var(--ty), 0) scale(1.02); }
+      100% { opacity: 0; transform: translate3d(var(--tx), var(--ty), 0) scale(1.18); }
+    }
+
+    @keyframes touch-bracket-lock {
+      0% { transform: scale(1.28) rotate(0deg); }
+      35% { transform: scale(0.78) rotate(45deg); }
+      100% { transform: scale(1.12) rotate(90deg); }
+    }
+
+    @keyframes touch-ring-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(120deg); }
+    }
+
+    @keyframes touch-hud-life {
+      0% { opacity: 0; transform: translate3d(var(--hx), var(--hy), 0) translateY(6px); }
+      22% { opacity: 0.95; transform: translate3d(var(--hx), var(--hy), 0) translateY(0); }
+      75% { opacity: 0.85; transform: translate3d(var(--hx), var(--hy), 0) translateY(-2px); }
+      100% { opacity: 0; transform: translate3d(var(--hx), var(--hy), 0) translateY(-6px); }
+    }
+
     /* Editorial Interactive Ledger Rows */
     .system-row {
       border-top: 1px solid var(--border-hairline);
@@ -757,6 +833,75 @@
         const spotlight = document.getElementById('ambientSpotlight');
         const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+        function spawnShockwave(x, y) {
+          const wave = document.createElement('div');
+          wave.className = 'cursor-shockwave';
+          wave.style.setProperty('--rx', x + 'px');
+          wave.style.setProperty('--ry', y + 'px');
+          document.body.appendChild(wave);
+          setTimeout(function () { if (wave.parentNode) wave.parentNode.removeChild(wave); }, 480);
+        }
+
+        function getTargetMode(target) {
+          if (!target || !target.closest) return 'LOCK';
+          if (target.closest('[data-inspect-repo]')) return 'INSPECT';
+          if (target.closest('a')) return 'LINK';
+          if (target.closest('button')) return 'EXEC';
+          return 'LOCK';
+        }
+
+        function spawnTouchReticle(x, y, target) {
+          const mode = getTargetMode(target);
+          spawnShockwave(x, y);
+
+          if (spotlight) {
+            spotlight.style.background = 'radial-gradient(460px circle at ' + x + 'px ' + y + 'px, rgba(239, 68, 68, 0.11), transparent 65%)';
+          }
+
+          const ret = document.createElement('div');
+          ret.className = 'touch-reticle';
+          ret.style.setProperty('--tx', x + 'px');
+          ret.style.setProperty('--ty', y + 'px');
+          ret.innerHTML =
+            '<svg viewBox="0 0 56 56" class="w-full h-full" fill="none">' +
+              '<g class="touch-ring">' +
+                '<circle cx="28" cy="28" r="22" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="4 4 12 4" />' +
+                '<circle cx="28" cy="28" r="16" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="2 6" />' +
+                '<path d="M28 2v3.5M28 50.5V54M2 28h3.5M50.5 28H54" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.2" />' +
+              '</g>' +
+              '<g class="touch-brackets">' +
+                '<path d="M14 19v-5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />' +
+                '<path d="M42 19v-5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />' +
+                '<path d="M14 37v5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />' +
+                '<path d="M42 37v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />' +
+              '</g>' +
+              '<path d="M28 21v3M28 32v3M21 28h3M32 28h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" />' +
+              '<polygon points="28,25.2 30.8,28 28,30.8 25.2,28" fill="currentColor" />' +
+            '</svg>';
+          document.body.appendChild(ret);
+
+          const tag = document.createElement('div');
+          tag.className = 'touch-hud';
+          const hudLeft = x > window.innerWidth - 130 ? Math.max(8, x - 112) : x + 26;
+          const hudTop = y < 44 ? y + 26 : y - 34;
+          tag.style.setProperty('--hx', hudLeft + 'px');
+          tag.style.setProperty('--hy', hudTop + 'px');
+          tag.innerHTML = '<span>' + mode + '</span> ' + String(Math.round(x)).padStart(4, '0') + ',' + String(Math.round(y)).padStart(4, '0');
+          document.body.appendChild(tag);
+
+          setTimeout(function () {
+            if (ret.parentNode) ret.parentNode.removeChild(ret);
+            if (tag.parentNode) tag.parentNode.removeChild(tag);
+          }, 600);
+        }
+
+        // Mobile & Touch Screen Tap Animation Listener (works on all touch devices & hybrid tablets)
+        document.addEventListener('touchstart', function (e) {
+          if (!e.touches || e.touches.length === 0) return;
+          const t = e.touches[0];
+          spawnTouchReticle(t.clientX, t.clientY, e.target);
+        }, { passive: true });
+
         if (!core || !gimbal || !hud || !finePointer) return;
 
         document.body.classList.add('custom-cursor-active');
@@ -768,15 +913,6 @@
         let hudY = mouseY + 22;
         let visible = false;
         let currentMode = 'SYS';
-
-        function spawnShockwave(x, y) {
-          const wave = document.createElement('div');
-          wave.className = 'cursor-shockwave';
-          wave.style.setProperty('--rx', x + 'px');
-          wave.style.setProperty('--ry', y + 'px');
-          document.body.appendChild(wave);
-          setTimeout(function () { if (wave.parentNode) wave.parentNode.removeChild(wave); }, 480);
-        }
 
         document.addEventListener('mousemove', function (e) {
           mouseX = e.clientX;
@@ -889,6 +1025,27 @@
           pointerY = -9999;
           needsRedraw = true;
         });
+
+        let touchFadeTimer = null;
+        function updateAsciiTouch(e) {
+          if (!e.touches || e.touches.length === 0) return;
+          const t = e.touches[0];
+          const rect = canvas.getBoundingClientRect();
+          pointerX = t.clientX - rect.left;
+          pointerY = t.clientY - rect.top;
+          needsRedraw = true;
+          if (touchFadeTimer) clearTimeout(touchFadeTimer);
+        }
+        document.addEventListener('touchstart', updateAsciiTouch, { passive: true });
+        document.addEventListener('touchmove', updateAsciiTouch, { passive: true });
+        document.addEventListener('touchend', function () {
+          if (touchFadeTimer) clearTimeout(touchFadeTimer);
+          touchFadeTimer = setTimeout(function () {
+            pointerX = -9999;
+            pointerY = -9999;
+            needsRedraw = true;
+          }, 550);
+        }, { passive: true });
 
         // 15 smooth titanium-silver grayscale levels + 6 crimson rim-light levels
         const shadePalette = {"1":"#28282d","2":"#362328","3":"#471d22","4":"#58181c","5":"#691216","6":"#3b3b40","7":"#483338","8":"#57292e","9":"#672024","A":"#76161a","B":"#4e4e53","C":"#5a4348","D":"#67363a","E":"#75282d","F":"#831b1f","G":"#616165","H":"#6b5357","I":"#784347","J":"#843236","K":"#902226","L":"#747478","M":"#7d6468","N":"#885054","O":"#923c40","P":"#9d292d","Q":"#87878b","R":"#8f7478","S":"#985e62","T":"#a1474b","U":"#aa3135","V":"#9b9b9e","W":"#a18689","X":"#a86c70","Y":"#b05357","Z":"#b73a3e","a":"#aeaeb1","b":"#b3969a","c":"#b97b7e","d":"#be5f63","e":"#c44347","f":"#c1c1c4","g":"#c5a7ab","h":"#c9898d","i":"#cd6b6f","j":"#d14d51","k":"#d4d4d6","l":"#d6b8bb","m":"#d9989b","n":"#db787b","o":"#de575b","p":"#e7e7e9","q":"#e8cacc","r":"#e9a7aa","s":"#ea8487","t":"#eb6165","u":"#fafafc","v":"#fadbdd","w":"#f9b6b9","x":"#f99194","y":"#f86c70"};
